@@ -577,4 +577,32 @@ export default () => ({
       keyPrefix: process.env.S3_KEY_PREFIX?.trim() || undefined,
     },
   },
+
+  // Firebase Authentication configuration (multi-user auth for the dashboard)
+  // These come from environment variables only — no .env file is used.
+  firebase: {
+    projectId: process.env.FIREBASE_PROJECT_ID?.trim() || undefined,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL?.trim() || undefined,
+    privateKey: process.env.FIREBASE_PRIVATE_KEY?.trim() || undefined,
+    // Client-side Firebase config (exposed to the dashboard via VITE_ env vars at build time)
+    client: {
+      apiKey: process.env.VITE_FIREBASE_API_KEY?.trim() || undefined,
+      authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || undefined,
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID?.trim() || undefined,
+      storageBucket: process.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || undefined,
+      messagingSenderId: process.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() || undefined,
+      appId: process.env.VITE_FIREBASE_APP_ID?.trim() || undefined,
+      measurementId: process.env.VITE_FIREBASE_MEASUREMENT_ID?.trim() || undefined,
+    },
+  },
+
+  // Groq AI configuration — smart replies, message analysis, auto-responses
+  // Set GROQ_API_KEY in your host environment or Docker Compose before starting.
+  ai: {
+    provider: 'groq',
+    apiKey: process.env.GROQ_API_KEY?.trim() || undefined,
+    defaultModel: process.env.AI_DEFAULT_MODEL ?? 'llama-3.3-70b-versatile',
+    maxTokens: resolvePositiveIntEnv(process.env.AI_MAX_TOKENS, 1024, 8192),
+    temperature: parseFloat(process.env.AI_TEMPERATURE ?? '0.7'),
+  },
 });

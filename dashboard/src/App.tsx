@@ -23,9 +23,16 @@ import {
   subscribeAuthEvents,
 } from './utils/authLifecycle';
 import { canAccessDashboardPage, type DashboardPagePath } from './utils/dashboardAccess';
+import {
+  onFirebaseAuthStateChange,
+  getFirebaseIdToken,
+  firebaseSignOut,
+  getCurrentFirebaseUser,
+} from './services/firebase';
 import './App.css';
 
 const Login = lazy(() => import('./pages/Login').then(m => ({ default: m.Login })));
+const Signup = lazy(() => import('./pages/Signup').then(m => ({ default: m.Signup })));
 const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
 const Sessions = lazy(() => import('./pages/Sessions').then(m => ({ default: m.Sessions })));
 const Chats = lazy(() => import('./pages/Chats').then(m => ({ default: m.Chats })));
@@ -60,6 +67,8 @@ function AppContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(hadSavedSession);
   const [hydratingSession, setHydratingSession] = useState(!hadSavedSession);
   const [logoutIncomplete, setLogoutIncomplete] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<{ uid: string; email: string | null; displayName: string | null } | null>(null);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const authGenRef = useRef(0);
   const {
     setRole,
@@ -88,11 +97,15 @@ function AppContent() {
     setApiKeyId?.(null);
     setDeniedPermissions?.([]);
     clearSessionMetadata();
-    // Wipe the React Query cache too: it is keyed by resource, not actor, so without a full
-    // clear a logout -> login in the same tab with a different key/scope shows the previous
-    // actor's sessions/messages/apiKeys/audit rows.
     clearActorState(queryClient);
   }, [setRole, setEngineType, setScoped, setApiKeyId, setDeniedPermissions]);
+
+  const handleSignup = useCallback(async (email: string) => {
+    // After successful Firebase signup, auto-sign in
+    setAuthMode('login');
+    // The Firebase user is already signed up and signed in (createUserWithEmailAndPassword signs in),
+    // so the Firebase auth state listener will pick it up and establish the OpenWA session.
+  }, []);
 
   const handleLogin = useCallback(
     (session: LoginSessionResult) => {
@@ -108,9 +121,6 @@ function AppContent() {
         scoped: nextScoped,
         deniedPermissions: nextDeniedPermissions,
       };
-      // The login page's POST /auth/session response already carried the role, scope, engine, and
-      // apiKeyId, so no second round-trip is needed. An absent or unrecognized role falls back to
-      // viewer, the least-privileged default.
       setRole(nextRole);
       setEngineType(session.engineType ?? null);
       setScoped(nextScoped);
@@ -129,11 +139,19 @@ function AppContent() {
     setLogoutIncomplete(false);
     clearLocalSession();
     broadcastAuthEvent({ type: 'logout' });
-    const result = await authApi.deleteSession();
-    if (authGenRef.current !== gen) return;
-    if (!result.ok) {
-      setLogoutIncomplete(true);
+    // Sign out from Firebase
+    try {
+      await firebaseSignOut();
+    } catch {
+      // Ignore Firebase sign-out errors — local session is already cleared
     }
+    // Clear the OpenWA browser session cookie
+    try {
+      await authApi.deleteSession();
+    } catch {
+      // Ignore
+    }
+    if (authGenRef.current !== gen) return;
   }, [clearLocalSession]);
 
   const hydrateFromServer = useCallback(
@@ -144,7 +162,6 @@ function AppContent() {
         .getSession()
         .then(async res => {
           const decision = resolveStartupValidation(res.status, await res.json().catch(() => null));
-          // Ignore stale answers if the user already logged in or logged out while hydration was in flight.
           if (authGenRef.current !== gen) return;
           if (decision.action === 'logout') {
             if (clearOnFailure) {
@@ -187,13 +204,55 @@ function AppContent() {
         })
         .catch(() => {
           if (authGenRef.current !== gen) return;
-          // Network failure (API unreachable): keep an already-hydrated session so a transient outage
-          // at page reload doesn't eject the user, while an unauthenticated tab falls through to Login.
           setHydratingSession(false);
         });
     },
     [setRole, setEngineType, setScoped, setApiKeyId, setDeniedPermissions, bumpSessionEpoch, clearLocalSession],
   );
+
+  // Listen to Firebase auth state changes
+  useEffect(() => {
+    const unsubscribe = onFirebaseAuthStateChange(async firebaseUser => {
+      setFirebaseUser(
+        firebaseUser
+          ? { uid: firebaseUser.uid, email: firebaseUser.email, displayName: firebaseUser.displayName }
+          : null,
+      );
+
+      if (firebaseUser) {
+        // Firebase user is signed in — establish OpenWA browser session
+        const idToken = await getFirebaseIdToken();
+        if (idToken) {
+          setHydratingSession(true);
+          try {
+            const response = await authApi.createFirebaseSession(idToken);
+            if (response.ok) {
+              const data = await response.json().catch(() => ({}));
+              if (data.valid === true) {
+                // Session established, now hydrate from server
+                hydrateFromServer(false, true);
+                return;
+              }
+            }
+            // Firebase login failed — fall through to login page
+            setHydratingSession(false);
+            setIsAuthenticated(false);
+          } catch {
+            setHydratingSession(false);
+            setIsAuthenticated(false);
+          }
+        } else {
+          setHydratingSession(false);
+          setIsAuthenticated(false);
+        }
+      } else {
+        // No Firebase user — clear local session
+        clearLocalSession();
+      }
+    });
+
+    return unsubscribe;
+  }, [hydrateFromServer, clearLocalSession]);
 
   // Hydrate and refresh the active browser session once at mount (covers both page reload and a
   // newly opened tab sharing the browser's HttpOnly session cookie).
@@ -211,8 +270,6 @@ function AppContent() {
         return;
       }
       if (event.type === 'login') {
-        // Always clear local state and re-hydrate even when apiKeyId matches, because
-        // POST /api/auth/session rotates and revokes the prior cookie session.
         setLogoutIncomplete(false);
         clearLocalSession();
         setHydratingSession(true);
@@ -234,7 +291,22 @@ function AppContent() {
   if (!isAuthenticated) {
     return (
       <Suspense fallback={loadingFallback}>
-        <Login onLogin={handleLogin} notice={logoutIncomplete ? t('login.logoutIncomplete') : undefined} />
+        {firebaseUser ? (
+          // Firebase user signed in but OpenWA session not yet established — show loading
+          loadingFallback
+        ) : authMode === 'signup' ? (
+          <Signup
+            onSignup={handleSignup}
+            onGoToLogin={() => setAuthMode('login')}
+            notice={logoutIncomplete ? t('login.logoutIncomplete') : undefined}
+          />
+        ) : (
+          <Login
+            onLogin={handleLogin}
+            onGoToSignup={() => setAuthMode('signup')}
+            notice={logoutIncomplete ? t('login.logoutIncomplete') : undefined}
+          />
+        )}
       </Suspense>
     );
   }
@@ -266,7 +338,6 @@ function AppContent() {
 
   return (
     <ToastProvider key={apiKeyId ?? 'session'}>
-      {/* Above the routes, so a bulk Number Checker run survives leaving its page; a logout unmounts it. */}
       <NumberCheckProvider>
         <BrowserRouter>
           <Suspense fallback={loadingFallback}>

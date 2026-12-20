@@ -52,7 +52,9 @@
     "unknownError": "Bilinmeyen hata",
     "retry": "Yeniden Dene",
     "copyFailed": "Panoya kopyalanamadı",
-    "noDashboardAccess": "Bu API anahtarının tüm pano sayfalarına erişimi engellendi."
+    "noDashboardAccess": "Bu API anahtarının tüm pano sayfalarına erişimi engellendi.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "light": "Açık",
@@ -413,7 +415,22 @@
     "viewDocs": "Dokümantasyonu Görüntüle",
     "footer": "Yudhi Armyndharis ve OpenWA Topluluğu tarafından ❤️ ile yapılmıştır",
     "version": "v{{version}} · {{date}}",
-    "logoutIncomplete": "Çıkış isteği ağ geçidine ulaşmadı. Yeniden giriş yapana veya site çerezlerini temizleyene kadar tarayıcı oturum çerezi etkin kalabilir."
+    "logoutIncomplete": "Çıkış isteği ağ geçidine ulaşmadı. Yeniden giriş yapana veya site çerezlerini temizleyene kadar tarayıcı oturum çerezi etkin kalabilir.",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "tokenFailed": "Failed to get authentication token",
+    "googleLoginFailed": "Google sign-in failed",
+    "continueWithGoogle": "Continue with Google",
+    "dontHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "or": "Or"
   },
   "dashboard": {
     "title": "Kontrol Paneli",
@@ -1534,5 +1551,29 @@
       "current": "Bu oturum"
     },
     "loading": "Aranıyor…"
+  },
+  "signup": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordRequired": "Password is required",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "emailAlreadyInUse": "An account with this email already exists",
+    "signupFailed": "Failed to create account. Please try again.",
+    "googleSignupFailed": "Google sign-up failed",
+    "continueWithGoogle": "Continue with Google",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "or": "Or",
+    "help": "Need help?",
+    "version": "v{{version}} · {{date}}",
+    "connecting": "Connecting..."
   }
 }

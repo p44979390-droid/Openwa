@@ -1174,6 +1174,25 @@ export const authApi = {
       options?.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
     );
   },
+
+  /** Exchange a Firebase ID token for an HttpOnly browser session cookie. */
+  createFirebaseSession: async (idToken: string, options?: { timeoutMs?: number }) => {
+    await waitWithDeadline(pendingLogout, LOGOUT_TIMEOUT_MS);
+    return fetchWithin(
+      `${API_BASE_URL}/auth/firebase/login`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          [DASHBOARD_CSRF_HEADER]: DASHBOARD_CSRF_HEADER_VALUE,
+        },
+        body: JSON.stringify({ idToken }),
+      },
+      undefined,
+      options?.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
+    );
+  },
   getSession: (options?: { timeoutMs?: number }) =>
     fetchWithin(
       `${API_BASE_URL}/auth/session`,

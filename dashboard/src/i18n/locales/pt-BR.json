@@ -54,7 +54,9 @@
     "hideApiKey": "Ocultar chave API",
     "retry": "Tentar novamente",
     "copyFailed": "Não foi possível copiar para a área de transferência",
-    "noDashboardAccess": "Esta chave de API está bloqueada em todas as páginas do painel."
+    "noDashboardAccess": "Esta chave de API está bloqueada em todas as páginas do painel.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "light": "Claro",
@@ -418,7 +420,22 @@
     "viewDocs": "Ver documentação",
     "footer": "Feito com ❤️ por Yudhi Armyndharis e a comunidade OpenWA",
     "version": "v{{version}} · {{date}}",
-    "logoutIncomplete": "O encerramento de sessão não chegou ao gateway. O cookie de sessão do navegador pode continuar ativo até que você entre novamente ou limpe os cookies do site."
+    "logoutIncomplete": "O encerramento de sessão não chegou ao gateway. O cookie de sessão do navegador pode continuar ativo até que você entre novamente ou limpe os cookies do site.",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "tokenFailed": "Failed to get authentication token",
+    "googleLoginFailed": "Google sign-in failed",
+    "continueWithGoogle": "Continue with Google",
+    "dontHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "or": "Or"
   },
   "dashboard": {
     "title": "Painel",
@@ -1543,5 +1560,29 @@
       "current": "Esta sessão"
     },
     "loading": "Pesquisando…"
+  },
+  "signup": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordRequired": "Password is required",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "emailAlreadyInUse": "An account with this email already exists",
+    "signupFailed": "Failed to create account. Please try again.",
+    "googleSignupFailed": "Google sign-up failed",
+    "continueWithGoogle": "Continue with Google",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "or": "Or",
+    "help": "Need help?",
+    "version": "v{{version}} · {{date}}",
+    "connecting": "Connecting..."
   }
 }

@@ -52,7 +52,9 @@
     "unknownError": "తెలియని లోపం",
     "retry": "మళ్లీ ప్రయత్నించండి",
     "copyFailed": "క్లిప్‌బోర్డ్‌కు కాపీ చేయడం సాధ్యం కాలేదు",
-    "noDashboardAccess": "ఈ API కీ అన్ని డ్యాష్‌బోర్డ్ పేజీల నుండి నిరోధించబడింది."
+    "noDashboardAccess": "ఈ API కీ అన్ని డ్యాష్‌బోర్డ్ పేజీల నుండి నిరోధించబడింది.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "light": "లైట్",
@@ -413,7 +415,22 @@
     "viewDocs": "డాక్యుమెంటేషన్ చూడండి",
     "footer": "Yudhi Armyndharis మరియు OpenWA కమ్యూనిటీ ద్వారా ❤️ తో తయారు చేయబడింది",
     "version": "v{{version}} · {{date}}",
-    "logoutIncomplete": "సైన్-అవుట్ గేట్‌వేకు చేరలేదు. మీరు మళ్లీ సైన్ ఇన్ చేసేవరకు లేదా సైట్ కుకీలను తొలగించేవరకు బ్రౌజర్ సెషన్ కుకీ ఇంకా యాక్టివ్‌గా ఉండవచ్చు."
+    "logoutIncomplete": "సైన్-అవుట్ గేట్‌వేకు చేరలేదు. మీరు మళ్లీ సైన్ ఇన్ చేసేవరకు లేదా సైట్ కుకీలను తొలగించేవరకు బ్రౌజర్ సెషన్ కుకీ ఇంకా యాక్టివ్‌గా ఉండవచ్చు.",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "tokenFailed": "Failed to get authentication token",
+    "googleLoginFailed": "Google sign-in failed",
+    "continueWithGoogle": "Continue with Google",
+    "dontHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "or": "Or"
   },
   "dashboard": {
     "title": "డ్యాష్‌బోర్డ్",
@@ -1534,5 +1551,29 @@
       "current": "ఈ సెషన్"
     },
     "loading": "శోధిస్తోంది…"
+  },
+  "signup": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordRequired": "Password is required",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "emailAlreadyInUse": "An account with this email already exists",
+    "signupFailed": "Failed to create account. Please try again.",
+    "googleSignupFailed": "Google sign-up failed",
+    "continueWithGoogle": "Continue with Google",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "or": "Or",
+    "help": "Need help?",
+    "version": "v{{version}} · {{date}}",
+    "connecting": "Connecting..."
   }
 }

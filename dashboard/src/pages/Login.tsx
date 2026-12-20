@@ -6,6 +6,7 @@ import { CustomSelect } from '../components/CustomSelect';
 import { languageOptions, resolveSupportedLanguage, type SupportedLanguage } from '../i18n';
 import { authApi } from '../services/api';
 import { normalizeDeniedPermissions } from '../utils/authLifecycle';
+import { signInWithEmail, signInWithGoogle, getFirebaseIdToken } from '../services/firebase';
 import './Login.css';
 
 export interface LoginSessionResult {
@@ -14,17 +15,22 @@ export interface LoginSessionResult {
   scoped?: boolean;
   apiKeyId?: string;
   deniedPermissions?: string[];
+  userId?: string;
+  email?: string;
+  displayName?: string;
 }
 
 interface LoginProps {
   onLogin: (session: LoginSessionResult) => void;
+  onGoToSignup?: () => void;
   notice?: string;
 }
 
-export function Login({ onLogin, notice }: LoginProps) {
+export function Login({ onLogin, onGoToSignup, notice }: LoginProps) {
   const { t, i18n } = useTranslation();
-  const [apiKey, setApiKey] = useState('');
-  const [showKey, setShowKey] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const currentLang = resolveSupportedLanguage(i18n.resolvedLanguage || i18n.language);
@@ -35,58 +41,140 @@ export function Login({ onLogin, notice }: LoginProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // The stored key is matched against key prefixes elsewhere, so a pasted space must not reach it.
-    const key = apiKey.trim();
-    if (!key) {
-      setError(t('login.apiKeyRequired'));
-      return;
-    }
-    setIsLoading(true);
     setError('');
 
+    if (!email) {
+      setError(t('login.emailRequired'));
+      return;
+    }
+    if (!password) {
+      setError(t('login.passwordRequired'));
+      return;
+    }
+
+    setIsLoading(true);
+
     try {
-      const response = await authApi.createSession(key);
+      // Sign in with Firebase
+      await signInWithEmail(email, password);
+
+      // Get Firebase ID token
+      const idToken = await getFirebaseIdToken();
+      if (!idToken) {
+        setError(t('login.tokenFailed'));
+        return;
+    }
+
+      // Exchange Firebase ID token for OpenWA browser session
+      const response = await authApi.createFirebaseSession(idToken);
 
       if (response.ok) {
-        // The session exchange sets the HttpOnly browser cookie and returns non-secret session
-        // metadata so the app can hydrate role/scope/engine without a second round-trip.
         const data: {
           valid?: unknown;
           role?: string;
           engineType?: string;
           scoped?: unknown;
           apiKeyId?: unknown;
+          userId?: unknown;
+          email?: unknown;
+          displayName?: unknown;
           deniedPermissions?: unknown;
         } = await response.json().catch(() => ({}));
-        // A 200 is the gateway's answer only if it says the session is valid: a reverse proxy
-        // serving the app's HTML for a misrouted /api would otherwise sign any typed text in as a viewer.
+
         if (data.valid !== true) {
           setError(t('login.connectionError'));
           return;
         }
-        // The exchange answers 200 even when the browser drops its cookie (the API on another site, blocked
-        // cookies), and every request after it would answer 401 and land back here with no message.
+
         if ((await authApi.getSession()).status === 401) {
           setError(t('login.sessionNotKept'));
           return;
         }
-        setApiKey('');
+
+        setEmail('');
+        setPassword('');
         onLogin({
-          role: data.role,
+          role: typeof data.role === 'string' ? data.role : 'viewer',
           engineType: typeof data.engineType === 'string' ? data.engineType : undefined,
           scoped: data.scoped === true,
           apiKeyId: typeof data.apiKeyId === 'string' && data.apiKeyId.length > 0 ? data.apiKeyId : undefined,
+          userId: typeof data.userId === 'string' ? data.userId : undefined,
+          email: typeof data.email === 'string' ? data.email : undefined,
+          displayName: typeof data.displayName === 'string' ? data.displayName : undefined,
           deniedPermissions: normalizeDeniedPermissions(data.deniedPermissions),
         });
       } else {
-        // A 5xx, or a body that is not the gateway's JSON (a proxy error page while it restarts), says
-        // nothing about the key; a refusal keeps the gateway's reason (expired, revoked, rate limited).
         const errorData: { message?: unknown } = await response.json().catch(() => ({}));
         const reason = response.status < 500 && typeof errorData.message === 'string' ? errorData.message : '';
-        setError(reason || t(response.status === 401 ? 'login.invalidKey' : 'login.connectionError'));
+        setError(reason || t(response.status === 401 ? 'login.invalidCredentials' : 'login.connectionError'));
       }
-    } catch {
-      setError(t('login.connectionError'));
+    } catch (err: any) {
+      const message = err?.code === 'auth/wrong-password' || err?.code === 'auth/user-not-found'
+        ? t('login.invalidCredentials')
+        : err?.message || t('login.connectionError');
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setIsLoading(true);
+    setError('');
+
+    try {
+      await signInWithGoogle();
+
+      const idToken = await getFirebaseIdToken();
+      if (!idToken) {
+        setError(t('login.tokenFailed'));
+        return;
+      }
+
+      const response = await authApi.createFirebaseSession(idToken);
+
+      if (response.ok) {
+        const data: {
+          valid?: unknown;
+          role?: string;
+          engineType?: string;
+          scoped?: unknown;
+          apiKeyId?: unknown;
+          userId?: unknown;
+          email?: unknown;
+          displayName?: unknown;
+          deniedPermissions?: unknown;
+        } = await response.json().catch(() => ({}));
+
+        if (data.valid !== true) {
+          setError(t('login.connectionError'));
+          return;
+        }
+
+        if ((await authApi.getSession()).status === 401) {
+          setError(t('login.sessionNotKept'));
+          return;
+        }
+
+        setEmail('');
+        setPassword('');
+        onLogin({
+          role: typeof data.role === 'string' ? data.role : 'viewer',
+          engineType: typeof data.engineType === 'string' ? data.engineType : undefined,
+          scoped: data.scoped === true,
+          apiKeyId: typeof data.apiKeyId === 'string' && data.apiKeyId.length > 0 ? data.apiKeyId : undefined,
+          userId: typeof data.userId === 'string' ? data.userId : undefined,
+          email: typeof data.email === 'string' ? data.email : undefined,
+          displayName: typeof data.displayName === 'string' ? data.displayName : undefined,
+          deniedPermissions: normalizeDeniedPermissions(data.deniedPermissions),
+        });
+      } else {
+        const errorData: { message?: unknown } = await response.json().catch(() => ({}));
+        const reason = response.status < 500 && typeof errorData.message === 'string' ? errorData.message : '';
+        setError(reason || t(response.status === 401 ? 'login.invalidCredentials' : 'login.connectionError'));
+      }
+    } catch (err: any) {
+      setError(err?.message || t('login.googleLoginFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -100,8 +188,6 @@ export function Login({ onLogin, notice }: LoginProps) {
           <span className="version-info">
             {t('login.version', {
               version: __APP_VERSION__,
-              // ISO date (YYYYMMDD) so the format is stable across locales/regions instead of the
-              // locale-dependent toLocaleDateString() which renders differently per browser region.
               date: new Date(__BUILD_TIME__).toISOString().slice(0, 10).replace(/-/g, ''),
             })}
           </span>
@@ -125,38 +211,79 @@ export function Login({ onLogin, notice }: LoginProps) {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="input-group">
-            <label htmlFor="apiKey">{t('login.apiKey')}</label>
+            <label htmlFor="email">{t('login.email')}</label>
             <div className="input-wrapper">
               <input
-                id="apiKey"
-                type={showKey ? 'text' : 'password'}
-                value={apiKey}
-                onChange={e => setApiKey(e.target.value)}
-                placeholder={t('login.apiKeyPlaceholder')}
+                id="email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder={t('login.emailPlaceholder')}
                 className={error ? 'error' : ''}
                 aria-invalid={error ? true : undefined}
-                aria-describedby={error ? 'apiKey-error' : undefined}
+                aria-describedby={error ? 'email-error' : undefined}
+              />
+            </div>
+            {error && (
+              <span id="email-error" className="error-message" role="alert">
+                {error}
+              </span>
+            )}
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="password">{t('login.password')}</label>
+            <div className="input-wrapper">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder={t('login.passwordPlaceholder')}
+                className={error ? 'error' : ''}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'password-error' : undefined}
               />
               <button
                 type="button"
                 className="toggle-visibility"
-                onClick={() => setShowKey(!showKey)}
-                aria-label={showKey ? t('common.hideApiKey') : t('common.showApiKey')}
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? t('common.hidePassword') : t('common.showPassword')}
               >
-                {showKey ? <EyeOff size={20} /> : <Eye size={20} />}
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
             {error && (
-              <span id="apiKey-error" className="error-message" role="alert">
+              <span id="password-error" className="error-message" role="alert">
                 {error}
               </span>
             )}
           </div>
 
           <button type="submit" className="connect-btn" disabled={isLoading}>
-            {isLoading ? t('login.connecting') : t('login.connect')}
+            {isLoading ? t('login.signingIn') : t('login.signIn')}
           </button>
         </form>
+
+        <div className="login-divider">
+          <span>{t('login.or')}</span>
+        </div>
+
+        <button
+          type="button"
+          className="connect-btn google-btn"
+          onClick={handleGoogleLogin}
+          disabled={isLoading}
+        >
+          {isLoading ? t('login.connecting') : t('login.continueWithGoogle')}
+        </button>
+
+        <p className="login-help">
+          {t('login.dontHaveAccount')}{' '}
+          <a href="#" onClick={e => { e.preventDefault(); onGoToSignup?.(); }} className="login-help-link">
+            {t('login.signUp')}
+          </a>
+        </p>
 
         <p className="login-help">
           {t('login.help')}{' '}

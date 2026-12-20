@@ -52,7 +52,9 @@
     "unknownError": "未知錯誤",
     "retry": "重試",
     "copyFailed": "無法複製到剪貼簿",
-    "noDashboardAccess": "此 API 金鑰已被禁止存取所有儀表板頁面。"
+    "noDashboardAccess": "此 API 金鑰已被禁止存取所有儀表板頁面。",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "light": "淺色",
@@ -413,7 +415,22 @@
     "viewDocs": "查看文件",
     "footer": "由 Yudhi Armyndharis 及 OpenWA 社群用 ❤️ 打造",
     "version": "v{{version}} · {{date}}",
-    "logoutIncomplete": "登出請求未能到達閘道。在重新登入或清除網站 Cookie 之前，瀏覽器工作階段 Cookie 可能仍然有效。"
+    "logoutIncomplete": "登出請求未能到達閘道。在重新登入或清除網站 Cookie 之前，瀏覽器工作階段 Cookie 可能仍然有效。",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "tokenFailed": "Failed to get authentication token",
+    "googleLoginFailed": "Google sign-in failed",
+    "continueWithGoogle": "Continue with Google",
+    "dontHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "or": "Or"
   },
   "dashboard": {
     "title": "控制面板",
@@ -1534,5 +1551,29 @@
       "current": "目前工作階段"
     },
     "loading": "搜尋中…"
+  },
+  "signup": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordRequired": "Password is required",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "emailAlreadyInUse": "An account with this email already exists",
+    "signupFailed": "Failed to create account. Please try again.",
+    "googleSignupFailed": "Google sign-up failed",
+    "continueWithGoogle": "Continue with Google",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "or": "Or",
+    "help": "Need help?",
+    "version": "v{{version}} · {{date}}",
+    "connecting": "Connecting..."
   }
 }

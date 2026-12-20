@@ -52,7 +52,9 @@
     "unknownError": "未知错误",
     "retry": "重试",
     "copyFailed": "无法复制到剪贴板",
-    "noDashboardAccess": "此 API 密钥已被禁止访问所有仪表板页面。"
+    "noDashboardAccess": "此 API 密钥已被禁止访问所有仪表板页面。",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "light": "浅色",
@@ -413,7 +415,22 @@
     "viewDocs": "查看文档",
     "footer": "由 Yudhi Armyndharis 和 OpenWA 社区用 ❤️ 打造",
     "version": "v{{version}} · {{date}}",
-    "logoutIncomplete": "退出登录请求未能到达网关。在重新登录或清除站点 Cookie 之前，浏览器会话 Cookie 可能仍处于有效状态。"
+    "logoutIncomplete": "退出登录请求未能到达网关。在重新登录或清除站点 Cookie 之前，浏览器会话 Cookie 可能仍处于有效状态。",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "tokenFailed": "Failed to get authentication token",
+    "googleLoginFailed": "Google sign-in failed",
+    "continueWithGoogle": "Continue with Google",
+    "dontHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "or": "Or"
   },
   "dashboard": {
     "title": "仪表盘",
@@ -1534,5 +1551,29 @@
       "current": "当前会话"
     },
     "loading": "搜索中…"
+  },
+  "signup": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordRequired": "Password is required",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "emailAlreadyInUse": "An account with this email already exists",
+    "signupFailed": "Failed to create account. Please try again.",
+    "googleSignupFailed": "Google sign-up failed",
+    "continueWithGoogle": "Continue with Google",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "or": "Or",
+    "help": "Need help?",
+    "version": "v{{version}} · {{date}}",
+    "connecting": "Connecting..."
   }
 }

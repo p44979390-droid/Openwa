@@ -52,7 +52,9 @@
     "unknownError": "Kesalahan tidak diketahui",
     "retry": "Coba lagi",
     "copyFailed": "Tidak dapat menyalin ke papan klip",
-    "noDashboardAccess": "Kunci API ini diblokir dari semua halaman dasbor."
+    "noDashboardAccess": "Kunci API ini diblokir dari semua halaman dasbor.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "theme": {
     "light": "Terang",
@@ -413,7 +415,22 @@
     "viewDocs": "Lihat Dokumentasi",
     "footer": "Dibuat dengan ❤️ oleh Yudhi Armyndharis dan Komunitas OpenWA",
     "version": "v{{version}} · {{date}}",
-    "logoutIncomplete": "Keluar tidak mencapai gateway. Cookie sesi browser mungkin masih aktif hingga Anda masuk kembali atau menghapus cookie situs."
+    "logoutIncomplete": "Keluar tidak mencapai gateway. Cookie sesi browser mungkin masih aktif hingga Anda masuk kembali atau menghapus cookie situs.",
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "passwordRequired": "Password is required",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "invalidCredentials": "Invalid email or password",
+    "tokenFailed": "Failed to get authentication token",
+    "googleLoginFailed": "Google sign-in failed",
+    "continueWithGoogle": "Continue with Google",
+    "dontHaveAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "or": "Or"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -1534,5 +1551,29 @@
       "current": "Sesi ini"
     },
     "loading": "Mencari…"
+  },
+  "signup": {
+    "email": "Email",
+    "emailPlaceholder": "Enter your email",
+    "emailRequired": "Email is required",
+    "password": "Password",
+    "passwordPlaceholder": "Create a password",
+    "passwordRequired": "Password is required",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm your password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account...",
+    "emailAlreadyInUse": "An account with this email already exists",
+    "signupFailed": "Failed to create account. Please try again.",
+    "googleSignupFailed": "Google sign-up failed",
+    "continueWithGoogle": "Continue with Google",
+    "alreadyHaveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "or": "Or",
+    "help": "Need help?",
+    "version": "v{{version}} · {{date}}",
+    "connecting": "Connecting..."
   }
 }
